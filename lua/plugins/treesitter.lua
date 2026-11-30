@@ -7,6 +7,7 @@ local modern = vim.fn.has("nvim-0.12") == 1
 local branch = modern and "main" or "master"
 
 local parsers = {
+	"asm", -- MIPS (config.mips)
 	"bash",
 	"c",
 	"cpp",

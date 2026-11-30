@@ -33,6 +33,7 @@ return {
 				"bashls",
 				"jsonls",
 				"yamlls",
+				"asm_lsp", -- MIPS (config.mips)
 			},
 
 			automatic_enable = true,

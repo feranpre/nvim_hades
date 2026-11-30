@@ -51,6 +51,7 @@ require("lazy").setup("plugins", {
 })
 
 require("config.lsp").setup()
+require("config.mips").setup()
 require("config.folding").setup()
 
 require("config.keymaps")
