@@ -1,0 +1,57 @@
+{
+  "code_chunck_r": {
+    "prefix": [
+      "_code_chunck_r"
+    ],
+    "description": "Bloque de código r (se ejecuta)",
+    "body": [
+      "```{r}",
+      "$0",
+      "```"
+    ]
+  },
+  "code_chunck_python": {
+    "prefix": [
+      "_code_chunck_python"
+    ],
+    "description": "Bloque de código python (se ejecuta)",
+    "body": [
+      "```{python}",
+      "$0",
+      "```"
+    ]
+  },
+  "code_chunck_lua": {
+    "prefix": [
+      "_code_chunck_lua"
+    ],
+    "description": "Bloque de código lua (solo se muestra)",
+    "body": [
+      "```lua",
+      "$0",
+      "```"
+    ]
+  },
+  "code_chunck_bash": {
+    "prefix": [
+      "_code_chunck_bash"
+    ],
+    "description": "Bloque de código bash (se ejecuta)",
+    "body": [
+      "```{bash}",
+      "$0",
+      "```"
+    ]
+  },
+  "code_chunck_mips": {
+    "prefix": [
+      "_code_chunck_mips"
+    ],
+    "description": "Bloque de código mips (solo se muestra)",
+    "body": [
+      "```mips",
+      "$0",
+      "```"
+    ]
+  }
+}

@@ -336,10 +336,26 @@ function M.pick()
 	local state = require("telescope.actions.state")
 	local entry_display = require("telescope.pickers.entry_display")
 
+	local COLUMNS = { 2, 28, 14 }
+
 	local displayer = entry_display.create({
 		separator = " ",
-		items = { { width = 2 }, { width = 28 }, { width = 14 }, { remaining = true } },
+		items = { { width = COLUMNS[1] }, { width = COLUMNS[2] }, { width = COLUMNS[3] }, { remaining = true } },
 	})
+
+	-- Ancho libre para la columna de la ruta: lo que queda de la ventana de
+	-- resultados tras el cursor de selección y las otras columnas
+	local picker
+	local function path_width()
+		if not (picker and picker.results_win and vim.api.nvim_win_is_valid(picker.results_win)) then
+			return nil
+		end
+		local used = vim.fn.strdisplaywidth(picker.selection_caret or "> ") + #COLUMNS
+		for _, w in ipairs(COLUMNS) do
+			used = used + w
+		end
+		return math.max(vim.api.nvim_win_get_width(picker.results_win) - used - 1, 8)
+	end
 
 	local function finder()
 		return finders.new_table({
@@ -356,7 +372,7 @@ function M.pick()
 							{ r and "󰟔" or "", r and "Special" or "Directory" },
 							name,
 							{ ago(p.last), "Comment" },
-							{ vim.fn.fnamemodify(p.path, ":~:h"), "Comment" },
+							{ M.fit_path(vim.fs.dirname(p.path), path_width()), "Comment" },
 						})
 					end,
 				}
@@ -364,7 +380,7 @@ function M.pick()
 		})
 	end
 
-	pickers
+	picker = pickers
 		.new({}, {
 			prompt_title = "Proyectos  (<C-n> nuevo · <C-x> quitar · <C-a> añadir carpeta actual)",
 			finder = finder(),
@@ -401,7 +417,8 @@ function M.pick()
 				return true
 			end,
 		})
-		:find()
+
+	picker:find()
 end
 
 ---------------------------------------------------------------------------

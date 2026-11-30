@@ -129,6 +129,18 @@
       {
         "language": "rmd",
         "path": "./r/documento.json"
+      },
+      {
+        "language": "markdown",
+        "path": "./markdown/code_chunks.json"
+      },
+      {
+        "language": "quarto",
+        "path": "./quarto/code_chunks.json"
+      },
+      {
+        "language": "rmd",
+        "path": "./quarto/code_chunks.json"
       }
     ]
   }
