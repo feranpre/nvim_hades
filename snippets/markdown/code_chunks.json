@@ -1,7 +1,7 @@
 {
-  "code_chunck_r": {
+  "code_chunk_r": {
     "prefix": [
-      "_code_chunck_r"
+      "_code_chunk_r"
     ],
     "description": "Bloque de código r",
     "body": [
@@ -10,9 +10,9 @@
       "```"
     ]
   },
-  "code_chunck_python": {
+  "code_chunk_python": {
     "prefix": [
-      "_code_chunck_python"
+      "_code_chunk_python"
     ],
     "description": "Bloque de código python",
     "body": [
@@ -21,9 +21,9 @@
       "```"
     ]
   },
-  "code_chunck_lua": {
+  "code_chunk_lua": {
     "prefix": [
-      "_code_chunck_lua"
+      "_code_chunk_lua"
     ],
     "description": "Bloque de código lua",
     "body": [
@@ -32,9 +32,9 @@
       "```"
     ]
   },
-  "code_chunck_bash": {
+  "code_chunk_bash": {
     "prefix": [
-      "_code_chunck_bash"
+      "_code_chunk_bash"
     ],
     "description": "Bloque de código bash",
     "body": [
@@ -43,9 +43,9 @@
       "```"
     ]
   },
-  "code_chunck_mips": {
+  "code_chunk_mips": {
     "prefix": [
-      "_code_chunck_mips"
+      "_code_chunk_mips"
     ],
     "description": "Bloque de código mips",
     "body": [
