@@ -1,31 +1,31 @@
 {
   "unnumber_section": {
-    "prefix": "unnumber",
+    "prefix": "_unnumber",
     "body": ["{.unnumbered}"],
     "description": "make this heading not appear as numbered in the TOC"
   },
   "create link": {
-    "prefix": "link",
+    "prefix": "_link",
     "body": ["[${1:text}](${2:link})"],
     "description": "Link creation"
   },
   "sec_add": {
-    "prefix": "sec_add",
+    "prefix": "_sec_add",
     "body": ["{#sec-${1:section_title}}"],
     "description": "add a section ref"
   },
   "sec_ref": {
-    "prefix": "sec_ref",
+    "prefix": "_sec_ref",
     "body": ["@sec-${1:section_title}"],
     "description": "section reference"
   },
   "nota": {
-    "prefix": ["note", "nota"],
+    "prefix": ["_note", "_nota"],
     "body": ["> **NOTE**", "> ", "> ${1:text}", ""],
     "description": "Note box"
   },
   "tabset": {
-    "prefix": ["tabset"],
+    "prefix": ["_tabset"],
     "body": [
       ":::: {.panel-tabset}",
       "",
@@ -41,7 +41,7 @@
     ]
   },
   "fig3": {
-    "prefix": ["fig3"],
+    "prefix": ["_fig3"],
     "body": [
       ":::: {#fig-${1:label} layout=\"[[1, 1], [1]]\"}",
       "",
@@ -56,7 +56,7 @@
     ]
   },
   "fig2": {
-    "prefix": ["fig2"],
+    "prefix": ["_fig2"],
     "body": [
       ":::: {#fig-${1:label} layout=\"[1,1]\"}",
       "",
@@ -69,19 +69,19 @@
     ]
   },
   "div": {
-    "prefix": ["div"],
+    "prefix": ["_div"],
     "body": ["::: {$1}", "$0", ":::"]
   },
   "figref": {
-    "prefix": ["figref"],
+    "prefix": ["_figref"],
     "body": ["@fig-$1"]
   },
   "tblref": {
-    "prefix": ["tblref"],
+    "prefix": ["_tblref"],
     "body": ["@tbl-$1"]
   },
   "eq_fx_multiline": {
-    "prefix": "eq_fx_multiline",
+    "prefix": "_eq_fx_multiline",
     "body": [
       "\\$\\$",
       "f(x) = \\begin{cases}",
@@ -94,7 +94,7 @@
     "description": "eq"
   },
   "eq_multiline": {
-    "prefix": "eq_multiline",
+    "prefix": "_eq_multiline",
     "body": [
       "\\$\\$",
       "\\begin{aligned}",
@@ -108,15 +108,15 @@
   },
 
   "eqnref": {
-    "prefix": ["eqnref"],
+    "prefix": ["_eqnref"],
     "body": ["@eq-$1"]
   },
   "secref": {
-    "prefix": ["secref"],
+    "prefix": ["_secref"],
     "body": ["@sec-$1"]
   },
   "crossref": {
-    "prefix": ["crossref"],
+    "prefix": ["_crossref"],
     "body": [
       "crossref:",
       "  fig-title: Figure",
@@ -128,57 +128,57 @@
     ]
   },
   "fig": {
-    "prefix": ["fig", "img"],
+    "prefix": ["_fig", "_img"],
     "body": ["![${1:cap1}](${2:figure}){#fig-$3}"]
   },
   "background image": {
-    "prefix": ["bgimg"],
+    "prefix": ["_bgimg"],
     "body": [
       "{data-background-image=\"$1\" background-position=center background-size=contain}"
     ]
   },
   "background video": {
-    "prefix": ["bgvid"],
+    "prefix": ["_bgvid"],
     "body": ["{background-video=\"$1\" background-size=contain}"]
   },
   "background iframe": {
-    "prefix": ["bgiframe"],
+    "prefix": ["_bgiframe"],
     "body": ["{background-iframe=\"$1\" background-interactive=true}"]
   },
   "background color": {
-    "prefix": ["bgcol"],
+    "prefix": ["_bgcol"],
     "body": ["{background-color=\"$1\"}"]
   },
   "autoanimate": {
-    "prefix": ["anim"],
+    "prefix": ["_anim"],
     "body": ["{auto-animate=true}"]
   },
   "pl": {
-    "prefix": ["pl"],
+    "prefix": ["_pl"],
     "body": ["::: {.pull-left}", "$0", ":::"]
   },
   "pr": {
-    "prefix": ["pr"],
+    "prefix": ["_pr"],
     "body": ["::: {.pull-right}", "$0", ":::"]
   },
   "container": {
-    "prefix": ["con"],
+    "prefix": ["_con"],
     "body": ["::: {.container}", "$1", ":::"]
   },
   "incremental": {
-    "prefix": ["inc"],
+    "prefix": ["_inc"],
     "body": ["::: {.incremental}", "-$1", ":::"]
   },
   "nonincremental": {
-    "prefix": ["noninc"],
+    "prefix": ["_noninc"],
     "body": ["::: {.nonincremental}", "-$1", ":::"]
   },
   "pause": {
-    "prefix": ["pause"],
+    "prefix": ["_pause"],
     "body": [". . ."]
   },
   "2col": {
-    "prefix": ["2col", "col2"],
+    "prefix": ["_2col", "_col2"],
     "body": [
       "::: {.columns}",
       "::: {.column width=50%}",
@@ -191,83 +191,83 @@
     ]
   },
   "lay": {
-    "prefix": ["lay"],
+    "prefix": ["_lay"],
     "body": ["::: {layout=\"[$1]\"}", "$0", ":::"]
   },
   "layout-valign": {
-    "prefix": ["valign"],
+    "prefix": ["_valign"],
     "body": ["layout-valign=\"$0\""]
   },
   "callout": {
-    "prefix": ["call"],
+    "prefix": ["_call"],
     "body": ["::: {.callout-$1}", "$0", ":::"]
   },
   "3col": {
-    "prefix": ["3col", "col3"],
+    "prefix": ["_3col", "_col3"],
     "body": ["::: {layout-ncol=3}", "$0", ":::"]
   },
   "absolute": {
-    "prefix": ["absolute"],
+    "prefix": ["_absolute"],
     "body": ["{.absolute top=$1 left=$2 width=\"$3\" height=\"$4\"}"]
   },
   "width": {
-    "prefix": ["width"],
+    "prefix": ["_width"],
     "body": ["{width=\"$3\"}"]
   },
   "hidden": {
-    "prefix": ["hidden"],
+    "prefix": ["_hidden"],
     "body": ["{visibility=\"hidden\"}"]
   },
   "uncount": {
-    "prefix": ["uncount"],
+    "prefix": ["_uncount"],
     "body": ["{visibility=\"uncounted\"}"]
   },
   "align": {
-    "prefix": ["align"],
+    "prefix": ["_align"],
     "body": ["{fig-align=\"center\"}"]
   },
   "fragment": {
-    "prefix": ["frag"],
+    "prefix": ["_frag"],
     "body": ["::: {.fragment}", "$0", ":::"]
   },
   "notes": {
-    "prefix": ["notes"],
+    "prefix": ["_notes"],
     "body": ["::: {.notes}", "$0", ":::"]
   },
   "aside": {
-    "prefix": ["aside"],
+    "prefix": ["_aside"],
     "body": ["::: {.aside}", "$0", ":::"]
   },
   "alert": {
-    "prefix": ["alert"],
+    "prefix": ["_alert"],
     "body": ["[$0]{.alert}"]
   },
   "importmarkdown": {
-    "prefix": ["importmd"],
+    "prefix": ["_importmd"],
     "body": ["from IPython.display import display, Markdown"]
   },
   "pymarkdown": {
-    "prefix": ["pymd"],
+    "prefix": ["_pymd"],
     "body": ["display(Markdown(\"\"\"", "{$1}", "\"\"\".format($1 = $1)))", ""]
   },
   "bibliography": {
-    "prefix": "yaml_add_bib",
+    "prefix": "_yaml_add_bib",
     "body": "bibliography: references.bib",
     "description": "add bibliography yaml"
   },
   "diary header": {
-    "prefix": "yaml_diario",
+    "prefix": "_yaml_diario",
     "body": ["---", "title: \"$1\"", "date: \"$2\"", "categories: [$3]", "---"],
     "description": "Add minimal yaml header"
   },
   "yaml header": {
-    "prefix": "yaml_basico",
+    "prefix": "_yaml_basico",
     "body": ["---", "title: $1", "format: $2", "---"],
     "description": "Add minimal yaml header"
   },
   "ref a wrap figure": {
     "body": "Fig. \\ref{fig-$1}",
     "description": "refer to a label for a wrap figure",
-    "prefix": "@wrap"
+    "prefix": "_@wrap"
   }
 }

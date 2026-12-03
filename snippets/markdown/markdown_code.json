@@ -1,10 +1,10 @@
 {
   "code_python": {
-    "prefix": ["code_python"],
+    "prefix": ["_code_python"],
     "body": ["```{python}", "${1:code}", "```"]
   },
   "code_python_extr": {
-    "prefix": ["code_python_extr"],
+    "prefix": ["_code_python_extr"],
     "body": [
       "```{python}",
       "#| echo: false ",
@@ -20,15 +20,15 @@
     ]
   },
   "bashcode": {
-    "prefix": ["code_bash"],
+    "prefix": ["_code_bash"],
     "body": ["```{bash} ", "$1", "```"]
   },
   "code": {
-    "prefix": ["code"],
+    "prefix": ["_code"],
     "body": ["```{$1} ", "$2", "```", "$0"]
   },
   "pyfig2": {
-    "prefix": ["code_py_fig_2cols"],
+    "prefix": ["_code_py_fig_2cols"],
     "body": [
       "```python ",
       "#| label: fig-$1",
@@ -52,7 +52,7 @@
     ]
   },
   "ipython_interactive": {
-    "prefix": ["ipyinteractive"],
+    "prefix": ["_ipyinteractive"],
     "body": [
       "```python",
       "from IPython.core.getipython import get_ipython",

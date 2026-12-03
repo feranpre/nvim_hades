@@ -138,7 +138,14 @@ más incómoda de editar.
 Para imprimir con notas: abrir el `.html` con `?print-pdf&showNotes=separate-page`
 al final de la dirección e imprimir a PDF desde el navegador.
 
-## Snippets de R (escribir el prefijo y elegir en el menú de completado)
+## Snippets
+
+Todos los snippets empiezan por `_`, y el menú de completado solo los
+ofrece cuando la palabra que se escribe empieza por `_`. Así no aparecen
+mientras se escribe código o texto normal. Los de friendly-snippets y los de
+los servidores de lenguaje también se piden con `_` delante (`_for`, `_if`...).
+
+### Snippets de R (escribir el prefijo y elegir en el menú de completado)
 
 Todos empiezan por `_`. Por defecto usan **feR** (`datos`, en
 `DATOS_R/datos.RData`); la variante `__base` hace lo mismo con R base o

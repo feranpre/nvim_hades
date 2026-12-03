@@ -1,6 +1,6 @@
 {
     "snippet": {
-        "prefix": "snippet",
+        "prefix": "_snippet",
         "body": [
             "\"${1:snippet name}\": {",
             "\t\"prefix\": \"${2:trigger}\",",

@@ -1,6 +1,6 @@
 {
   "cell": {
-    "prefix": "cell",
+    "prefix": "_cell",
     "body": [
       "# %% echo: true, eval: true, output_show: true, output_prefix: \"> \"",
       "",

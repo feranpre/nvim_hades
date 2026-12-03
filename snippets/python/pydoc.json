@@ -30,7 +30,7 @@
         "description": "Doc completa para funciones"
     },
     "doc funciones - param": {
-        "prefix": ":param",
+        "prefix": "_:param",
         "body": [
             "\t${1:arg1}: ${2:type and descripcion}"
         ],

@@ -1,6 +1,6 @@
 {
     "keybind": {
-        "prefix": "keymap",
+        "prefix": "_keymap",
         "body": [
             "keymap(${1:n}, \"${2:<leader><C-q>}\",\"${3:<cmd>Telescope help_tags<CR>\", opts, \"${4: descripcion}\"})"
         ],
