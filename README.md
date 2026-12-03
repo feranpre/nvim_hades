@@ -145,6 +145,10 @@ ofrece cuando la palabra que se escribe empieza por `_`. Así no aparecen
 mientras se escribe código o texto normal. Los de friendly-snippets y los de
 los servidores de lenguaje también se piden con `_` delante (`_for`, `_if`...).
 
+En el texto de markdown, Quarto y Rmd, `_` también abre la cursiva
+(`_texto_`): ahí el menú solo sale si lo escrito es el principio del nombre
+de un snippet (`_fi` → `_fig`). Dentro de los bloques de código, como siempre.
+
 ### Snippets de R (escribir el prefijo y elegir en el menú de completado)
 
 Todos empiezan por `_`. Por defecto usan **feR** (`datos`, en

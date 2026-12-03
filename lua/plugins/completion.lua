@@ -1,3 +1,26 @@
+-- En el texto de markdown / Quarto / Rmd (fuera de los bloques de código),
+-- "_" también abre la cursiva (_texto_)
+local PROSE = { markdown = true, quarto = true, rmd = true }
+
+local function in_prose()
+    if not PROSE[vim.bo.filetype] then
+        return false
+    end
+    local row = vim.api.nvim_win_get_cursor(0)[1] - 1
+    return not require("config.utils.lists").in_code(0, row)
+end
+
+-- ¿Es la palabra escrita el principio del nombre de algún snippet?
+local function starts_a_snippet(keyword, items)
+    for _, item in ipairs(items) do
+        local label = item.label:sub(1, 1) == "_" and item.label or "_" .. item.label
+        if vim.startswith(label, keyword) then
+            return true
+        end
+    end
+    return false
+end
+
 return {
     {
         "saghen/blink.cmp",
@@ -45,6 +68,22 @@ return {
             },
 
             completion = {
+                menu = {
+                    -- En texto, una palabra que empieza por "_" y no es un
+                    -- snippet es cursiva: no se abre el menú
+                    auto_show = function(ctx, items)
+                        if not in_prose() or ctx.get_keyword():sub(1, 1) ~= "_" then
+                            return true
+                        end
+                        for _, item in ipairs(items) do
+                            if item.source_id == "snippets" then
+                                return true
+                            end
+                        end
+                        return false
+                    end,
+                },
+
                 documentation = {
                     auto_show = true,
                     auto_show_delay_ms = 200,
@@ -65,8 +104,14 @@ return {
                     -- (_code_chunk_r, _fig...). Los de friendly-snippets, que no
                     -- llevan "_", también se piden con "_" delante (_for, _if...)
                     snippets = {
-                        should_show_items = function(ctx)
-                            return ctx.get_keyword():sub(1, 1) == "_"
+                        -- En texto, solo si lo escrito es el comienzo del nombre de
+                        -- un snippet (_fi -> _fig); si no (_texto), es cursiva
+                        should_show_items = function(ctx, items)
+                            local keyword = ctx.get_keyword()
+                            if keyword:sub(1, 1) ~= "_" then
+                                return false
+                            end
+                            return not in_prose() or starts_a_snippet(keyword, items)
                         end,
 
                         transform_items = function(ctx, items)
