@@ -50,6 +50,9 @@ vim.api.nvim_create_autocmd("FileType", {
 
 			-- Texto: líneas partidas por palabras, ortografía, formato, índice
 			require("config.utils.prose").setup(buf)
+
+			-- Listas: continuar, anidar y renumerar solas
+			require("config.utils.lists").setup(buf)
 		end
 
 		-- R

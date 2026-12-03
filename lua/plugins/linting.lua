@@ -30,6 +30,29 @@ local function lintr_linter()
 	}
 end
 
+-- markdownlint: usa el .markdownlint.* del proyecto (buscándolo desde la
+-- carpeta del archivo hacia arriba) o, si no hay, lint/markdownlint.jsonc de
+-- esta configuración
+local MARKDOWNLINT_CONFIGS = {
+	".markdownlint.json",
+	".markdownlint.jsonc",
+	".markdownlint.yaml",
+	".markdownlint.yml",
+	".markdownlintrc",
+}
+
+local function markdownlint_linter()
+	local linter = vim.deepcopy(require("lint.linters.markdownlint"))
+	local name = vim.api.nvim_buf_get_name(0)
+	local dir = name ~= "" and vim.fs.dirname(name) or vim.fn.getcwd()
+
+	local config = vim.fs.find(MARKDOWNLINT_CONFIGS, { path = dir, upward = true, type = "file" })[1]
+		or vim.fs.joinpath(vim.fn.stdpath("config"), "lint", "markdownlint.jsonc")
+
+	linter.args = { "--stdin", "--config", config }
+	return linter
+end
+
 -- Linters lentos (arrancan R): solo al guardar, no al salir de inserción
 local SLOW = {
 	r = true,
@@ -50,6 +73,7 @@ return {
 			local lint = require("lint")
 
 			lint.linters.lintr = lintr_linter()
+			lint.linters.markdownlint = markdownlint_linter
 
 			lint.linters_by_ft = {
 				python = {

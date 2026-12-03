@@ -26,7 +26,14 @@ local context = {
 		{ "n", "<localleader>mr", cmd("RenderMarkdown buf_toggle"), "toggle [r]endering" },
 		{ "n", "<localleader>mx", cmd("MkdnToggleToDo"), "toggle to-do [x]" },
 		{ "v", "<localleader>mx", ":MkdnToggleToDo<CR>", "toggle to-do [x]" },
-		{ "n", "<localleader>mn", cmd("MkdnUpdateNumbering"), "update list [n]umbering" },
+		{
+			"n",
+			"<localleader>mn",
+			function()
+				require("config.utils.lists").renumber_current()
+			end,
+			"update list [n]umbering",
+		},
 		{ "n", "<localleader>ml", cmd("MkdnCreateLinkFromClipboard"), "create [l]ink from clipboard" },
 		{ "n", "<localleader>mf", cmd("MkdnCreateFootnote"), "new [f]ootnote" },
 

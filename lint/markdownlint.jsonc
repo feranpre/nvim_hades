@@ -1,0 +1,7 @@
+// Configuración de markdownlint para Neovim (lua/plugins/linting.lua).
+// Si el proyecto tiene su propio .markdownlint.*, se usa ese en su lugar.
+{
+  // Títulos repetidos permitidos si están en secciones distintas
+  // (### Objetivos bajo ## Primer día y bajo ## Segundo día)
+  "MD024": { "siblings_only": true }
+}

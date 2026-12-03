@@ -73,8 +73,13 @@ return {
 			-- Los mapeos con <leader> se mueven a <localleader>m / <localleader>t
 			-- (ver config.keymaps.markdown)
 			mappings = {
-				-- En insert: continuar la lista (un item vacío la termina)
-				MkdnNewListItem = { "i", "<CR>" },
+				-- Las listas (Enter, o/O, Tab/S-Tab, renumerar) las lleva
+				-- config.utils.lists, también en Quarto y R Markdown
+				MkdnNewListItem = false,
+				MkdnNewListItemBelowInsert = false,
+				MkdnNewListItemAboveInsert = false,
+				MkdnTab = false,
+				MkdnSTab = false,
 				MkdnUpdateNumbering = false,
 				MkdnTableNewRowBelow = false,
 				MkdnTableNewRowAbove = false,
