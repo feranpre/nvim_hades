@@ -45,20 +45,39 @@ return {
                     "hide",
                 },
 
+                -- Listas de markdown / Quarto / Rmd (config.utils.lists):
+                -- Enter continúa la lista, Tab / S-Tab anidan y desanidan.
+                -- Con el cursor justo detrás de la viñeta ("2. |"), Tab anida
+                -- aunque esté abierto el menú
                 ["<CR>"] = {
                     "accept",
+                    function()
+                        return require("config.utils.lists").blink_enter()
+                    end,
                     "fallback",
                 },
 
                 ["<Tab>"] = {
+                    function()
+                        return require("config.utils.lists").blink_tab(1, true)
+                    end,
                     "select_next",
                     "snippet_forward",
+                    function()
+                        return require("config.utils.lists").blink_tab(1)
+                    end,
                     "fallback",
                 },
 
                 ["<S-Tab>"] = {
+                    function()
+                        return require("config.utils.lists").blink_tab(-1, true)
+                    end,
                     "select_prev",
                     "snippet_backward",
+                    function()
+                        return require("config.utils.lists").blink_tab(-1)
+                    end,
                     "fallback",
                 },
             },

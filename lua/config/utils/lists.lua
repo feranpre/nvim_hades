@@ -254,12 +254,13 @@ local function find_above(bufnr, row, pred)
 	return nil
 end
 
---- Cambia la sangría del elemento de la fila `row`: +1 anida, -1 desanida
-local function shift(bufnr, row, col, dir)
+--- Elemento de la fila `row` con la sangría cambiada (+1 anida, -1
+--- desanida), o nil si no se puede (el primero de una lista no se anida)
+local function plan_shift(bufnr, row, dir)
 	local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1]
 	local item = M.parse(line)
 	if not item then
-		return false
+		return nil
 	end
 
 	local new
@@ -269,7 +270,7 @@ local function shift(bufnr, row, col, dir)
 			return it.width <= item.width
 		end)
 		if not prev or prev.width ~= item.width then
-			return false
+			return nil
 		end
 		local width = content_width(prev)
 		new = vim.deepcopy(item)
@@ -287,7 +288,7 @@ local function shift(bufnr, row, col, dir)
 		end
 	else
 		if item.width == 0 then
-			return false
+			return nil
 		end
 		local parent = find_above(bufnr, row, function(it)
 			return it.width < item.width
@@ -307,7 +308,17 @@ local function shift(bufnr, row, col, dir)
 	if not new.ordered and not new.bullet then
 		new.bullet = "-"
 	end
+	return new
+end
 
+--- Cambia la sangría del elemento de la fila `row`: +1 anida, -1 desanida
+local function shift(bufnr, row, col, dir)
+	local new = plan_shift(bufnr, row, dir)
+	if not new then
+		return false
+	end
+
+	local line = vim.api.nvim_buf_get_lines(bufnr, row, row + 1, false)[1]
 	local text = marker(new) .. new.text
 	vim.api.nvim_buf_set_lines(bufnr, row, row + 1, false, { text })
 	vim.api.nvim_win_set_cursor(0, { row + 1, math.max(col + #text - #line, #marker(new)) })
@@ -398,14 +409,48 @@ function M.open(below)
 	vim.cmd("startinsert!")
 end
 
--- Tab / S-Tab en modo insertar
-function M.tab(dir)
+---------------------------------------------------------------------------
+-- Para el mapa de teclas de blink.cmp (lua/plugins/completion.lua)
+--
+-- blink.cmp es dueño de Enter y Tab en modo insertar; estas funciones van
+-- en su lista de acciones y devuelven true si se encargan de la tecla. El
+-- cambio se hace con vim.schedule porque blink las llama desde un mapeo
+-- <expr>, donde no se puede editar el texto.
+---------------------------------------------------------------------------
+
+-- Elemento de lista bajo el cursor, en un buffer con listas activas
+local function active_item()
 	local bufnr = vim.api.nvim_get_current_buf()
-	local item, row, col = current(bufnr)
-	if item and shift(bufnr, row, col, dir) then
-		return
+	if not vim.b[bufnr].hades_lists then
+		return nil
 	end
-	feed(dir > 0 and "<Tab>" or "<S-Tab>")
+	local item, row, col = current(bufnr)
+	if not item or col < item.prefix then
+		return nil
+	end
+	return item, row, col, bufnr
+end
+
+function M.blink_enter()
+	if not active_item() then
+		return false
+	end
+	vim.schedule(M.enter)
+	return true
+end
+
+--- `at_marker`: solo con el cursor justo detrás de la viñeta ("2. |"),
+--- para que Tab anide aunque esté abierto el menú de completado
+function M.blink_tab(dir, at_marker)
+	local item, row, col, bufnr = active_item()
+	if not item or (at_marker and col ~= item.prefix) or not plan_shift(bufnr, row, dir) then
+		return false
+	end
+	vim.schedule(function()
+		local c = vim.api.nvim_win_get_cursor(0)
+		shift(bufnr, c[1] - 1, c[2], dir)
+	end)
+	return true
 end
 
 -- Renumerar a mano (,mn)
@@ -422,13 +467,9 @@ function M.setup(bufnr)
 		vim.keymap.set(mode, lhs, fn, { buffer = bufnr, desc = desc })
 	end
 
-	map("i", "<CR>", M.enter, "Lista: nuevo elemento")
-	map("i", "<Tab>", function()
-		M.tab(1)
-	end, "Lista: anidar elemento")
-	map("i", "<S-Tab>", function()
-		M.tab(-1)
-	end, "Lista: desanidar elemento")
+	-- Enter / Tab / S-Tab en modo insertar: desde blink.cmp (M.blink_*)
+	vim.b[bufnr].hades_lists = true
+
 	map("n", "o", function()
 		M.open(true)
 	end, "Lista: elemento debajo")
