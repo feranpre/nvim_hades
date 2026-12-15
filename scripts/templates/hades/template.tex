@@ -328,10 +328,13 @@ $endif$
 $if(csl-refs)$
 $if(csl-modern)$
 % pandoc >= 3.1.8: \citeproc y \bibitem
-\NewDocumentCommand\citeproctext{}{}
-\NewDocumentCommand\citeproc{mm}{%
-  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
 \makeatletter
+\NewDocumentCommand\citeproctext{}{}
+% Cita sin entrada en la bibliografía (p. ej. @Nombre que no está en el
+% .bib): se escribe el texto que da pandoc en vez de un «?» de LaTeX
+\NewDocumentCommand\citeproc{mm}{%
+  \@ifundefined{b@#1}{#2}%
+    {\begingroup\def\citeproctext{#2}\cite{#1}\endgroup}}
  \let\@cite@ofmt\@firstofone
  \def\@biblabel#1{}
  \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
@@ -378,6 +381,10 @@ $else$
 \newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 $endif$
 $endif$
+% pandoc >= 3.1.8 escribe \citeproc{clave}{texto} aunque ninguna cita
+% tenga referencia (entonces no hay csl-refs y no se define arriba)
+\providecommand\citeproctext{}
+\providecommand\citeproc[2]{#2}
 
 $for(header-includes)$
 $header-includes$
