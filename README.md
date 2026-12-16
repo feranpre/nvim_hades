@@ -25,6 +25,12 @@ Pulsando `,` aparece el menú de which-key con todo lo disponible en cada sitio.
 | `,b…` | desarrollo de paquetes (build, check, test, document…) |
 | `,rC` / `:RRebuildCompl [paquete]` | rehacer el autocompletado de un paquete reinstalado sin cambiar de versión (feR por defecto) |
 
+La ventana de la consola de R es solo para R: si se abre otro archivo desde
+ella (`:e`, `<S-h>` / `<S-l>`, Telescope, oil...), se abre en la ventana de
+edición y la consola se queda. `<leader>bd` cierra el buffer sin cerrar su
+ventana (pone otro buffer o uno vacío), así que la consola no se pierde; en la
+propia consola no hace nada.
+
 R.nvim solo rehace la lista de autocompletado de un paquete cuando cambia su
 versión: si reinstalas feR con funciones nuevas y la misma versión, no
 aparecen al escribir `feR::`. `,rC` la rehace en un R aparte y hace que el

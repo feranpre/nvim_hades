@@ -14,8 +14,13 @@ return {
 
 				numbers = "ordinal",
 
-				close_command = "bdelete! %d",
-				right_mouse_command = "bdelete! %d",
+				-- sin cerrar ventanas (la consola de R se queda)
+				close_command = function(buf)
+					require("config.utils.console_win").delete_buf(buf)
+				end,
+				right_mouse_command = function(buf)
+					require("config.utils.console_win").delete_buf(buf)
+				end,
 
 				left_mouse_command = "buffer %d",
 				middle_mouse_command = nil,

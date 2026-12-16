@@ -52,8 +52,16 @@ keys.map("n", "<S-Down>", "<cmd>resize -5<CR>", "decrease window height")
 ---------------------------------------------------------------------------
 -- Navigate buffers
 ---------------------------------------------------------------------------
-keys.map("n", "<S-l>", "<cmd>bnext<CR>", "next buffer")
-keys.map("n", "<S-h>", "<cmd>bprevious<CR>", "previous buffer")
+-- Desde la consola de R cambian el buffer de la ventana de edición
+-- (config.utils.console_win)
+keys.map("n", "<S-l>", function()
+	require("config.utils.console_win").focus_editor()
+	vim.cmd("bnext")
+end, "next buffer")
+keys.map("n", "<S-h>", function()
+	require("config.utils.console_win").focus_editor()
+	vim.cmd("bprevious")
+end, "previous buffer")
 
 ---------------------------------------------------------------------------
 -- Buffers
@@ -61,16 +69,15 @@ keys.map("n", "<S-h>", "<cmd>bprevious<CR>", "previous buffer")
 
 keys.group("n", "<leader>b", "[b]uffer")
 
-keys.map("n", "<leader>bd", "<cmd>bdelete<CR>", "[d]elete buffer")
+-- Cierran buffers sin cerrar ventanas: la consola de R sigue donde está
+-- (config.utils.console_win)
+keys.map("n", "<leader>bd", function()
+	require("config.utils.console_win").delete()
+end, "[d]elete buffer")
 
 keys.map("n", "<leader>bD", function()
-	local current = vim.api.nvim_get_current_buf()
-
-	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-		if buf ~= current and vim.api.nvim_buf_get_option(buf, "buflisted") then
-			vim.api.nvim_buf_delete(buf, {})
-		end
-	end
+	require("config.utils.console_win").focus_editor()
+	require("snacks").bufdelete.other()
 end, "[D]elete other buffers")
 
 -- Visual indentation

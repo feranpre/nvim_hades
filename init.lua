@@ -60,5 +60,6 @@ require("config.utils.projects").setup()
 require("config.utils.prose").create_commands()
 require("config.utils.r_compl").create_command()
 require("config.utils.slides").create_command()
+require("config.utils.console_win").setup()
 
 vim.cmd.colorscheme(Hades.colorscheme)
