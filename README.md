@@ -149,6 +149,10 @@ En el texto de markdown, Quarto y Rmd, `_` también abre la cursiva
 (`_texto_`): ahí el menú solo sale si lo escrito es el principio del nombre
 de un snippet (`_fi` → `_fig`). Dentro de los bloques de código, como siempre.
 
+Las sugerencias (texto, snippets, LSP) se aceptan con `Ctrl-y`; `Enter`
+nunca acepta, siempre hace salto de línea (y continúa las listas en markdown).
+`Ctrl-n` / `Ctrl-p` o `Tab` / `S-Tab` mueven la selección y `Ctrl-e` cierra el menú.
+
 ### Snippets de R (escribir el prefijo y elegir en el menú de completado)
 
 Todos empiezan por `_`. Por defecto usan **feR** (`datos`, en

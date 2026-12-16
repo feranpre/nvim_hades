@@ -45,12 +45,14 @@ return {
                     "hide",
                 },
 
+                -- Aceptar una sugerencia: solo Ctrl-y (del preset "default").
+                -- Enter nunca acepta: siempre hace salto de línea.
+                --
                 -- Listas de markdown / Quarto / Rmd (config.utils.lists):
                 -- Enter continúa la lista, Tab / S-Tab anidan y desanidan.
                 -- Con el cursor justo detrás de la viñeta ("2. |"), Tab anida
                 -- aunque esté abierto el menú
                 ["<CR>"] = {
-                    "accept",
                     function()
                         return require("config.utils.lists").blink_enter()
                     end,
