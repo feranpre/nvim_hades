@@ -77,6 +77,10 @@ vim.api.nvim_create_autocmd("FileType", {
 		-- Markdown
 		elseif ft == "markdown" then
 			require("config.keymaps.markdown").setup(buf)
+
+		-- JavaScript: solo si es de una app de Bangle.js
+		elseif ft == "javascript" then
+			require("config.utils.bangle").attach(buf)
 		end
 	end,
 })

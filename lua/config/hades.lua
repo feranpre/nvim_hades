@@ -5,6 +5,15 @@ return {
 	-- carpeta donde se crean los proyectos nuevos (portada, <leader>p)
 	projects_dir = "~/Proyectos",
 
+	-- Bangle.js 2 (config.utils.bangle)
+	bangle = {
+		-- parte del nombre del reloj ("Bangle.js a1b2" si hay varios) o su
+		-- dirección ("aa:bb:cc:dd:ee:ff")
+		device = "Bangle.js",
+		-- más opciones para la herramienta espruino (ver `espruino --help`)
+		args = {},
+	},
+
 	-- colorscheme = "tokyonight-storm",
 	colorscheme = "catppuccin-frappe",
 	-- colorscheme = "oldworld",

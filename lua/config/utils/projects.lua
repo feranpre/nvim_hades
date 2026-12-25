@@ -188,6 +188,7 @@ local KINDS = {
 		label = "Análisis de R (.Rproj, .lintr, air.toml, carpetas DATOS_*, git)",
 	},
 	{ id = "r", label = "R básico (.Rproj, .lintr, air.toml)" },
+	{ id = "bangle", label = "App de Bangle.js 2 (metadata.json, icono, autocompletado, git)" },
 	{ id = "vacio", label = "Carpeta vacía" },
 }
 
@@ -232,6 +233,15 @@ function M.new()
 
 			if vim.fn.mkdir(path, "p") == 0 and not existed then
 				vim.notify("No se pudo crear " .. path, vim.log.levels.ERROR)
+				return
+			end
+
+			-- Bangle.js pregunta además el tipo de app y abre su código
+			if kind.id == "bangle" then
+				require("config.utils.bangle").create(path, function(file)
+					M.open(path, { file = false })
+					vim.cmd.edit(vim.fn.fnameescape(file))
+				end)
 				return
 			end
 

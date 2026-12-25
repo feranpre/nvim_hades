@@ -200,7 +200,7 @@ recientes** (teclas `1`…`8`), `p` abre la lista completa y `P` crea uno nuevo.
 | Atajo | Acción |
 |---|---|
 | `<leader>p` / `,Pp` / `:Projects` | lista de proyectos: `Enter` abre, `Ctrl-n` nuevo, `Ctrl-x` quitar de la lista, `Ctrl-a` añadir la carpeta actual |
-| `,PN` / `:ProjectNew` | nuevo proyecto: carpeta (por defecto en `~/Proyectos`, se cambia en `lua/config/hades.lua`) y tipo: análisis de R (`.Rproj`, `.lintr`, `air.toml`, carpetas `DATOS_*`, git), R básico o carpeta vacía |
+| `,PN` / `:ProjectNew` | nuevo proyecto: carpeta (por defecto en `~/Proyectos`, se cambia en `lua/config/hades.lua`) y tipo: análisis de R (`.Rproj`, `.lintr`, `air.toml`, carpetas `DATOS_*`, git), R básico, app de Bangle.js 2 o carpeta vacía |
 | `,Pa` / `:ProjectAdd` | añadir la carpeta actual a la lista |
 
 Al abrir un proyecto, Neovim cambia su directorio de trabajo a esa carpeta y
@@ -227,6 +227,43 @@ trabajo de Neovim (o esa misma carpeta).
 | `,Pr` / `,Ps` / `,PR` / `,Pu` | renv: init / snapshot / restore / status |
 
 Nunca se sobrescribe un archivo que ya exista.
+
+## Bangle.js 2
+
+Crear una app: `<leader>p`, `Ctrl-n` (o `,PN`), carpeta y tipo **App de
+Bangle.js 2**; después pregunta si es aplicación, reloj o widget. Crea el código
+de ejemplo, el icono y `metadata.json`, con el formato de
+[BangleApps](https://github.com/espruino/BangleApps).
+
+La primera vez, `:BangleInstall` instala la herramienta oficial `espruino` (hace
+falta `npm`) y los tipos de la API; ejecutarlo otra vez los actualiza. En el
+reloj, `Settings` → `Bluetooth` debe tener `BLE` y `Programmable` activados.
+
+En los `.js` de una app:
+
+| Atajo | Acción |
+|---|---|
+| `,rr` | ejecutar en el reloj sin instalar; mientras siga conectado, **cada vez que guardas se vuelve a enviar** |
+| `,ri` | instalar en el reloj, con su icono en el menú |
+| `,rs` / `,rq` | abrir / cerrar la consola de JavaScript del reloj |
+| `,rl` / `<S-Enter>` | ejecutar la línea (`,rl` también la selección) en la consola abierta |
+| `,re` | abrir el emulador en el navegador, con el código de la app |
+
+Autocompletado, ayuda (`K`) e ir a definición de la API (`Bangle`, `g`,
+`require("Layout")`...) con `ts_ls`. Con `// @ts-check` en la primera línea
+también avisa de errores de tipos (los tipos oficiales no son perfectos y dan
+alguno falso). `:BangleSetup` lo prepara en una app que ya existía. Snippets:
+`_bangle_menu`, `_bangle_layout`, `_bangle_ajustes`, `_bangle_gps`...
+
+Si no conecta:
+
+- El reloj solo admite una conexión: desconéctalo del móvil (Gadgetbridge) o
+  del IDE web.
+- `bluetoothctl power on`, y `bluetoothctl disconnect` si se quedó conectado.
+- Con varios relojes, pon el nombre completo o la dirección en `bangle.device`,
+  en `lua/config/hades.lua`.
+
+Un widget no se puede ejecutar suelto: se instala con `,ri`.
 
 ## Dependencias de R
 

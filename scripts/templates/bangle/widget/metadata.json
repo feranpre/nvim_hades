@@ -1,0 +1,12 @@
+{
+  "id": "__ID__",
+  "name": "__NOMBRE__",
+  "version": "0.01",
+  "author": "__AUTOR__",
+  "description": "__NOMBRE__",
+  "icon": "app.png",
+  "type": "widget",
+  "tags": "widget",
+  "supports": ["BANGLEJS2"],
+  "storage": [{ "name": "__ID__.wid.js", "url": "widget.js" }]
+}
