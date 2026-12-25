@@ -263,8 +263,9 @@ Si no conecta:
 - El reloj solo admite una conexión: desconéctalo del móvil (Gadgetbridge) o
   del IDE web.
 - `bluetoothctl power on`.
-- Si al escribir en la consola salen las letras repetidas, hay otro programa
-  escuchando al reloj: cierra el IDE web u otros Neovim conectados, y repite `,rs`.
+- Si en la consola salen repetidas las letras y las respuestas, hay otro programa
+  escuchando al reloj (casi siempre una pestaña con el IDE web); los comandos se
+  ejecutan una sola vez. Ciérralo y pulsa `,rq` y `,rs`.
 - Con varios relojes, pon el nombre completo o la dirección en `bangle.device`,
   en `lua/config/hades.lua`.
 
