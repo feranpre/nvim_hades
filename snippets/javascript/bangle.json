@@ -1,0 +1,132 @@
+{
+  "_bangle_menu": {
+    "prefix": "_bangle_menu",
+    "body": [
+      "E.showMenu({",
+      "  \"\": { title: \"${1:Título}\", back: () => ${2:load()} },",
+      "  \"${3:Acción}\": () => {",
+      "    $0",
+      "  },",
+      "  \"${4:Opción}\": {",
+      "    value: ${5:settings.opcion},",
+      "    onchange: (v) => {",
+      "      $5 = v;",
+      "    },",
+      "  },",
+      "});"
+    ],
+    "description": "Bangle.js: menú con E.showMenu"
+  },
+  "_bangle_layout": {
+    "prefix": "_bangle_layout",
+    "body": [
+      "const Layout = require(\"Layout\");",
+      "const layout = new Layout({",
+      "  type: \"v\",",
+      "  c: [",
+      "    { type: \"txt\", font: \"Vector:40\", label: \"${1:0}\", id: \"${2:valor}\" },",
+      "    { type: \"btn\", font: \"6x8:2\", label: \"${3:Vale}\", cb: () => ${4:load()} },",
+      "  ],",
+      "});",
+      "g.clear();",
+      "layout.render();$0"
+    ],
+    "description": "Bangle.js: pantalla con la librería Layout"
+  },
+  "_bangle_prompt": {
+    "prefix": "_bangle_prompt",
+    "body": [
+      "E.showPrompt(\"${1:¿Seguro?}\").then((ok) => {",
+      "  if (ok) {",
+      "    $0",
+      "  }",
+      "});"
+    ],
+    "description": "Bangle.js: pregunta de sí o no"
+  },
+  "_bangle_ajustes": {
+    "prefix": "_bangle_ajustes",
+    "body": [
+      "const FILE = \"${1:miapp}.json\";",
+      "const settings = Object.assign(",
+      "  { ${2:opcion}: ${3:true} },",
+      "  require(\"Storage\").readJSON(FILE, true) || {},",
+      ");",
+      "",
+      "function saveSettings() {",
+      "  require(\"Storage\").writeJSON(FILE, settings);",
+      "}$0"
+    ],
+    "description": "Bangle.js: leer y guardar ajustes en Storage"
+  },
+  "_bangle_registro": {
+    "prefix": "_bangle_registro",
+    "body": [
+      "const log = require(\"Storage\").open(\"${1:miapp}.csv\", \"a\");",
+      "log.write([Date.now(), ${2:valor}].join(\",\") + \"\\n\");$0"
+    ],
+    "description": "Bangle.js: añadir líneas a un archivo del reloj (StorageFile)"
+  },
+  "_bangle_cada_minuto": {
+    "prefix": "_bangle_cada_minuto",
+    "body": [
+      "let drawTimeout;",
+      "function queueDraw() {",
+      "  if (drawTimeout) clearTimeout(drawTimeout);",
+      "  drawTimeout = setTimeout(() => {",
+      "    drawTimeout = undefined;",
+      "    ${1:draw}();",
+      "    queueDraw();",
+      "  }, 60000 - (Date.now() % 60000));",
+      "}$0"
+    ],
+    "description": "Bangle.js: redibujar al empezar cada minuto"
+  },
+  "_bangle_gestos": {
+    "prefix": "_bangle_gestos",
+    "body": [
+      "Bangle.setUI({",
+      "  mode: \"custom\",",
+      "  back: load,",
+      "  touch: (n, e) => {",
+      "    ${1:print(e.x, e.y);}",
+      "  },",
+      "  swipe: (dirLR, dirUD) => {",
+      "    ${2:print(dirLR, dirUD);}",
+      "  },",
+      "});$0"
+    ],
+    "description": "Bangle.js: gestos y toques en la pantalla"
+  },
+  "_bangle_pulso": {
+    "prefix": "_bangle_pulso",
+    "body": [
+      "Bangle.setHRMPower(true, \"${1:miapp}\");",
+      "Bangle.on(\"HRM\", (hrm) => {",
+      "  if (hrm.confidence > ${2:80}) {",
+      "    ${3:print(hrm.bpm);}",
+      "  }",
+      "});",
+      "E.on(\"kill\", () => Bangle.setHRMPower(false, \"$1\"));$0"
+    ],
+    "description": "Bangle.js: pulsómetro"
+  },
+  "_bangle_gps": {
+    "prefix": "_bangle_gps",
+    "body": [
+      "Bangle.setGPSPower(true, \"${1:miapp}\");",
+      "Bangle.on(\"GPS\", (fix) => {",
+      "  if (fix.fix) {",
+      "    ${2:print(fix.lat, fix.lon);}",
+      "  }",
+      "});",
+      "E.on(\"kill\", () => Bangle.setGPSPower(false, \"$1\"));$0"
+    ],
+    "description": "Bangle.js: GPS"
+  },
+  "_bangle_vibrar": {
+    "prefix": "_bangle_vibrar",
+    "body": ["Bangle.buzz(${1:200}, ${2:1});$0"],
+    "description": "Bangle.js: vibrar"
+  }
+}

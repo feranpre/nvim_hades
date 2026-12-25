@@ -34,6 +34,7 @@ return {
 				"jsonls",
 				"yamlls",
 				"asm_lsp", -- MIPS (config.mips)
+				"ts_ls", -- JavaScript / Bangle.js (config.utils.bangle)
 			},
 
 			automatic_enable = true,

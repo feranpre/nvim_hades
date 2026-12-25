@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "moduleDetection": "force",
+    "noLib": true,
+    "types": [],
+    "checkJs": false,
+    "strict": false
+  },
+  "include": ["**/*.js", ".bangle/types/*.d.ts", ".bangle/*.d.ts"]
+}

@@ -31,6 +31,10 @@
         "path": "./json/json.json"
       },
       {
+        "language": "javascript",
+        "path": "./javascript/bangle.json"
+      },
+      {
         "language": "markdown",
         "path": "./markdown/markdown.json"
       },
