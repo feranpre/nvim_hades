@@ -24,4 +24,32 @@ function M.setup(buf)
 	keys.buffer(buf, "n", "<S-Enter>", bangle("send_line"), "run current line")
 end
 
+-- Consola del reloj. En una terminal todas las teclas van al programa, también
+-- <Esc> y <C-h>, así que hay que reservarlas aquí
+function M.setup_console(buf)
+	keys.buffer(buf, "t", "<Esc>", "<C-\\><C-n>", "normal mode")
+
+	-- Cambiar de ventana sin pasar por modo normal; al volver se sigue
+	-- escribiendo donde se estaba
+	for _, dir in ipairs({ "h", "j", "k", "l" }) do
+		keys.buffer(buf, "t", "<C-" .. dir .. ">", function()
+			local win = vim.api.nvim_get_current_win()
+			vim.cmd.wincmd(dir)
+			vim.b[buf].bangle_insert = vim.api.nvim_get_current_win() ~= win
+		end, "move to window (" .. dir .. ")")
+	end
+
+	vim.api.nvim_create_autocmd("WinEnter", {
+		buffer = buf,
+		callback = function()
+			if vim.b[buf].bangle_insert then
+				vim.b[buf].bangle_insert = false
+				vim.cmd.startinsert()
+			end
+		end,
+	})
+
+	keys.buffer(buf, "n", "<localleader>rq", bangle("close"), "[q]uit watch console")
+end
+
 return M

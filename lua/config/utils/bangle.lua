@@ -285,11 +285,38 @@ local function open_window(buf)
 	vim.wo[session.win].signcolumn = "no"
 end
 
+-- BlueZ (Linux) deja el reloj conectado aunque espruino termine, y si otro
+-- programa (el IDE web, por ejemplo) también lo está escuchando, lo que manda
+-- el reloj llega repetido: al escribir B sale BB. Se corta toda conexión
+-- anterior. Con una dirección tcp:// o en otros sistemas no hace nada.
+local function disconnect_watch(wait)
+	local device = ((Hades.bangle or {}).device or "Bangle.js"):lower()
+
+	if vim.fn.executable("bluetoothctl") == 0 or device:match("^tcp://") then
+		return
+	end
+
+	local result = vim.system({ "bluetoothctl", "devices", "Connected" }, { text = true }):wait(2000)
+
+	for line in (result.stdout or ""):gmatch("[^\r\n]+") do
+		local address, name = line:match("Device (%x%x:%x%x:%x%x:%x%x:%x%x:%x%x) (.*)")
+
+		if address and (address:lower() == device or name:lower():find(device, 1, true)) then
+			local job = vim.system({ "bluetoothctl", "disconnect", address }, { detach = not wait })
+
+			if wait then
+				job:wait(5000)
+			end
+		end
+	end
+end
+
 function M.stop()
 	if running() then
 		vim.fn.jobstop(session.job)
 		-- Hasta que no acaba, el Bluetooth sigue ocupado
 		vim.fn.jobwait({ session.job }, 3000)
+		disconnect_watch(false)
 	end
 
 	session.job = nil
@@ -322,6 +349,9 @@ local function device_args()
 		vim.list_extend(args, { "-d", device })
 	end
 
+	-- Recién desconectado, el reloj tarda un poco en volver a anunciarse
+	vim.list_extend(args, { "--scan-timeout", "10" })
+
 	return vim.list_extend(args, conf.args or {})
 end
 
@@ -335,9 +365,12 @@ local function start(args, opts)
 	end
 
 	M.stop()
+	disconnect_watch(true)
 
 	local old = session.buf
 	local buf = vim.api.nvim_create_buf(false, true)
+
+	require("config.keymaps.bangle").setup_console(buf)
 
 	open_window(buf)
 

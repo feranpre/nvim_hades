@@ -249,6 +249,9 @@ En los `.js` de una app:
 | `,rl` / `<S-Enter>` | ejecutar la línea (`,rl` también la selección) en la consola abierta |
 | `,re` | abrir el emulador en el navegador, con el código de la app |
 
+En la consola se escribe directamente. `Esc` pasa a modo normal (`i` para volver
+a escribir) y `Ctrl-h/j/k/l` cambia de ventana.
+
 Autocompletado, ayuda (`K`) e ir a definición de la API (`Bangle`, `g`,
 `require("Layout")`...) con `ts_ls`. Con `// @ts-check` en la primera línea
 también avisa de errores de tipos (los tipos oficiales no son perfectos y dan
@@ -259,7 +262,9 @@ Si no conecta:
 
 - El reloj solo admite una conexión: desconéctalo del móvil (Gadgetbridge) o
   del IDE web.
-- `bluetoothctl power on`, y `bluetoothctl disconnect` si se quedó conectado.
+- `bluetoothctl power on`.
+- Si al escribir en la consola salen las letras repetidas, hay otro programa
+  escuchando al reloj: cierra el IDE web u otros Neovim conectados, y repite `,rs`.
 - Con varios relojes, pon el nombre completo o la dirección en `bangle.device`,
   en `lua/config/hades.lua`.
 
