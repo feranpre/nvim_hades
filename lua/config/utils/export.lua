@@ -1,13 +1,13 @@
 -- config/utils/export.lua
 --
--- Exporta el buffer actual (.md, .qmd, .Rmd, .R) a PDF o HTML usando
+-- Exporta el buffer actual (.md, .qmd, .Rmd, .R) a PDF, HTML o Markdown usando
 -- scripts/md_to_pdf.py y las plantillas de scripts/templates/hades.
 -- Mientras tanto muestra una ventana de progreso (config.utils.export_progress).
 local M = {}
 
 M.script = vim.fs.joinpath(vim.fn.stdpath("config"), "scripts", "md_to_pdf.py")
 
-M.formats = { "pdf", "html" }
+M.formats = { "pdf", "html", "md" }
 
 local SUPPORTED_FT = {
 	markdown = true,
@@ -26,7 +26,23 @@ local function tail(text, n)
 	return table.concat(vim.list_slice(lines, math.max(1, #lines - n + 1)), "\n")
 end
 
----@param format "pdf"|"html"
+-- Un .md exportado se ve en Neovim, en una ventana al lado y sin mover el
+-- cursor; si ya está abierto, solo se vuelve a leer del disco.
+local function show_markdown(path, open)
+	local buf = vim.fn.bufexists(path) == 1 and vim.fn.bufnr(path) or -1
+
+	if buf ~= -1 and vim.api.nvim_buf_is_loaded(buf) then
+		vim.cmd.checktime(buf)
+	end
+
+	if open and (buf == -1 or vim.fn.bufwinid(buf) == -1) then
+		local win = vim.api.nvim_get_current_win()
+		vim.cmd("vsplit " .. vim.fn.fnameescape(path))
+		vim.api.nvim_set_current_win(win)
+	end
+end
+
+---@param format "pdf"|"html"|"md"
 ---@param opts? { open?: boolean, buf?: integer, quiet?: boolean }
 ---  quiet: sin aviso al terminar bien ni si ya se está exportando (al guardar)
 function M.export(format, opts)
@@ -46,6 +62,11 @@ function M.export(format, opts)
 
 	if not SUPPORTED_FT[vim.bo[buf].filetype] then
 		vim.notify("Solo se pueden exportar documentos markdown, quarto, R markdown o scripts R", vim.log.levels.WARN)
+		return
+	end
+
+	if format == "md" and vim.bo[buf].filetype == "markdown" then
+		vim.notify(vim.fs.basename(file) .. " ya es markdown", vim.log.levels.WARN)
 		return
 	end
 
@@ -134,6 +155,10 @@ function M.export(format, opts)
 			local stdout = vim.trim(result.stdout or "")
 			local output = stdout ~= "" and tail(stdout, 1) or nil
 
+			if format == "md" and output then
+				show_markdown(output, opts.open)
+			end
+
 			if opts.quiet then
 				return
 			end
@@ -143,7 +168,7 @@ function M.export(format, opts)
 				vim.log.levels.INFO
 			)
 
-			if opts.open and output then
+			if opts.open and output and format ~= "md" then
 				vim.ui.open(output)
 			end
 		end)
@@ -168,7 +193,8 @@ end
 
 -- Exportar al guardar: ,ew lo activa (pregunta el formato) o lo quita.
 -- Los visores de PDF que recargan solos (zathura, evince, okular, sioyek)
--- muestran cada versión; en HTML basta con recargar el navegador.
+-- muestran cada versión; en HTML basta con recargar el navegador;
+-- el markdown se recarga en su ventana de Neovim.
 function M.toggle_watch(buf)
 	buf = buf or vim.api.nvim_get_current_buf()
 	local name = vim.fs.basename(vim.api.nvim_buf_get_name(buf))
@@ -222,16 +248,16 @@ function M.cancel(file)
 	end
 end
 
--- :Export [pdf|html]   exporta el buffer actual (pdf por defecto)
--- :Export! [pdf|html]  exporta y abre el resultado
--- :ExportCancel        cancela las exportaciones en curso
+-- :Export [pdf|html|md]   exporta el buffer actual (pdf por defecto)
+-- :Export! [pdf|html|md]  exporta y abre el resultado
+-- :ExportCancel           cancela las exportaciones en curso
 function M.create_command()
 	vim.api.nvim_create_user_command("Export", function(cmd)
 		M.export(cmd.args ~= "" and cmd.args or "pdf", { open = cmd.bang })
 	end, {
 		nargs = "?",
 		bang = true,
-		desc = "Exportar el documento a pdf/html (! para abrirlo)",
+		desc = "Exportar el documento a pdf/html/md (! para abrirlo)",
 		complete = function()
 			return M.formats
 		end,

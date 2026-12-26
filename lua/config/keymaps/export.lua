@@ -17,9 +17,13 @@ function M.setup(buf)
 
 	keys.buffer(buf, "n", "<localleader>eh", export("html"), "export to [h]tml")
 
+	keys.buffer(buf, "n", "<localleader>em", export("md"), "export to [m]arkdown")
+
 	keys.buffer(buf, "n", "<localleader>eP", export("pdf", true), "export to [P]df and open")
 
 	keys.buffer(buf, "n", "<localleader>eH", export("html", true), "export to [H]tml and open")
+
+	keys.buffer(buf, "n", "<localleader>eM", export("md", true), "export to [M]arkdown and open")
 
 	keys.buffer(buf, "n", "<localleader>ew", function()
 		require("config.utils.export").toggle_watch(buf)

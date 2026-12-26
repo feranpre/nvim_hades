@@ -21,7 +21,7 @@ Pulsando `,` aparece el menú de which-key con todo lo disponible en cada sitio.
 | `,vd` | ver un data.frame |
 | `,p` / `,h` / `,o` | imprimir objeto / ayuda / explorador de objetos |
 | `Alt+-` / `Alt+m` | insertar ` <- ` / ` \|> ` |
-| `,ep` / `,eh` | exportar a PDF / HTML (los `#'` son el texto, como `knitr::spin`) |
+| `,ep` / `,eh` / `,em` | exportar a PDF / HTML / Markdown (los `#'` son el texto, como `knitr::spin`) |
 | `,b…` | desarrollo de paquetes (build, check, test, document…) |
 | `,rC` / `:RRebuildCompl [paquete]` | rehacer el autocompletado de un paquete reinstalado sin cambiar de versión (feR por defecto) |
 
@@ -47,7 +47,7 @@ Al pulsar Intro en una línea `#'` se continúa el comentario. Al guardar, el
 código se formatea con [air](https://posit-dev.github.io/air/) (si está
 instalado) y se revisa con lintr (si el paquete está instalado).
 
-## Exportar (`,ep` / `,eh`)
+## Exportar (`,ep` / `,eh` / `,em`)
 
 Mientras exporta aparece una ventana abajo a la derecha con la barra de
 progreso, el bloque en curso (y el paso dentro del bloque cuando feR recorre
@@ -71,6 +71,11 @@ botón de arriba a la izquierda, o la tecla `i`, lo oculta; el navegador
 recuerda la elección. En pantallas estrechas empieza oculto. Se muestran
 todos los niveles hasta `toc-depth` (`toc-expand` y `toc-location` dan igual).
 
+`,em` (o `:Export md`) deja un `.md` de GitHub junto al `.R`, `.qmd` o `.Rmd`,
+con los resultados ya calculados y las figuras en `<nombre>_files/`. `,eM` lo
+abre además en una ventana al lado. Si ya hay un `.md` con ese nombre escrito
+a mano, no lo sobrescribe y avisa.
+
 Para que el progreso se lea bien, pon nombre a los bloques: `#+ descriptivos`.
 
 ## Quarto / R Markdown / Markdown
@@ -83,7 +88,7 @@ que los `.R`); fuera, el de quarto (`,q`) o markdown (`,m`, `,t`).
 | `<S-Enter>` | ejecutar el chunk |
 | `,sf` | ejecutar todos los chunks de R |
 | `Alt+r` | insertar un chunk de R |
-| `,ep` / `,eh` (`,eP` / `,eH` abren) | exportar a PDF / HTML con `scripts/templates/hades` |
+| `,ep` / `,eh` / `,em` (`,eP` / `,eH` / `,eM` abren) | exportar a PDF / HTML / Markdown con `scripts/templates/hades` (a Markdown, no desde un `.md`) |
 | `,qr` / `,qp` | quarto render / preview |
 | `,qn` / `,qh` / `,qP` | presentación nueva / a HTML / a PDF |
 | `,qi` / `:SlidesImport archivo` | importar un PowerPoint o LibreOffice (`.pptx`, `.ppt`, `.odp`); también `i` en la portada |
