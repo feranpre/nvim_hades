@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 """
-Exporta documentos Markdown, Quarto y R Markdown a PDF o HTML con pandoc,
+Exporta documentos Markdown, Quarto y R Markdown a PDF, HTML o Markdown con pandoc,
 usando las plantillas de ./templates/hades.
 
 Uso:
-    md_to_pdf.py <entrada> [salida] [-t pdf|html] [--open]
+    md_to_pdf.py <entrada> [salida] [-t pdf|html|md] [--open]
 
     md_to_pdf.py notas.md                 -> notas.pdf
     md_to_pdf.py notas.md -t html         -> notas.html
     md_to_pdf.py informe.qmd salida.pdf   -> salida.pdf
     md_to_pdf.py informe.Rmd -thtml       -> informe.html
+    md_to_pdf.py informe.R -t md          -> informe.md (+ informe_files/)
+
+Salida en markdown (-t md): solo desde .qmd / .Rmd / .R. Es markdown de GitHub
+(gfm) con los resultados ya calculados; las figuras quedan en <nombre>_files/,
+junto al documento. No sobrescribe un .md que no haya generado este script.
+Un .R se exporta con feR::render_spin(output_format = "md") si el feR
+instalado la tiene, salvo que su cabecera sea solo de quarto (format/execute
+sin output:); lo demás, con quarto.
 
 Formatos de entrada:
     .md / .markdown   se convierten directamente con pandoc.
@@ -49,7 +57,12 @@ TEMPLATES_DIR = Path(
     os.environ.get("HADES_PANDOC_TEMPLATES", SCRIPT_DIR / "templates" / "hades")
 ).expanduser()
 
-FORMATS = ("pdf", "html")
+FORMATS = ("pdf", "html", "md")
+# Nombre del formato en quarto, si no es el mismo
+QUARTO_FORMAT = {"md": "gfm"}
+# Última línea de los .md exportados: distingue los que se pueden sobrescribir
+# de los escritos a mano (no se ve al mostrar el documento)
+MD_MARK = "<!-- Generado por nvim_hades (md_to_pdf.py): no editar a mano -->"
 MARKDOWN_EXT = {".md", ".markdown"}
 QUARTO_EXT = {".qmd"}
 # .R con comentarios #' (knitr::spin): quarto también los renderiza
@@ -59,7 +72,9 @@ PDF_ENGINES = ("xelatex", "lualatex")
 
 
 class ExportError(Exception):
-    pass
+    def __init__(self, msg, returncode=None):
+        super().__init__(msg)
+        self.returncode = returncode  # el del programa que ha fallado
 
 
 def log(msg):
@@ -91,7 +106,7 @@ def run(cmd, cwd, env=None):
     # stdout del proceso hijo a stderr: stdout queda solo para la ruta final
     result = subprocess.run([str(c) for c in cmd], cwd=cwd, stdout=sys.stderr, env=env)
     if result.returncode != 0:
-        raise ExportError(f"'{cmd[0]}' terminó con código {result.returncode}")
+        raise ExportError(f"'{cmd[0]}' terminó con código {result.returncode}", result.returncode)
 
 
 def front_matter(path):
@@ -238,10 +253,94 @@ def literal_date_copy(input_file):
     return None, None
 
 
+def check_md_output(input_file, output_file):
+    """Un .md es también un formato de entrada: no pisar uno escrito a mano."""
+    if input_file.suffix.lower() in MARKDOWN_EXT:
+        raise ExportError(f"{input_file.name} ya es markdown")
+    if output_file.parent != input_file.parent:
+        # las figuras se enlazan con una ruta relativa al documento
+        raise ExportError("El markdown se tiene que exportar a la carpeta del documento")
+    if output_file.exists() and MD_MARK not in output_file.read_text(encoding="utf-8", errors="replace"):
+        raise ExportError(
+            f"{output_file.name} ya existe y no lo ha generado esta exportación: "
+            "no se sobrescribe (bórralo o cámbiale el nombre)"
+        )
+
+
+# Primera versión de feR con render_spin(output_format = "md")
+FER_MD_VERSION = "0.6.0.9067"
+# Código de salida de R cuando el feR instalado no la tiene
+FER_MISSING = 86
+
+
+def quarto_only_header(yaml_text):
+    """Cabecera con opciones de quarto que rmarkdown (feR) no aplicaría."""
+    keys = set(re.findall(r"^([\w-]+)\s*:", yaml_text or "", flags=re.M))
+    return "output" not in keys and bool(keys & {"format", "execute"})
+
+
+def fer_render_md(input_file, output_file):
+    """
+    Exporta un .R a markdown con feR::render_spin(), que separa la caché de la
+    del HTML y reúne las figuras aunque el script las guarde en otra carpeta.
+    Devuelve False, sin ejecutar el script, si no hay un feR que lo permita.
+    """
+    if not shutil.which("Rscript"):
+        return False
+    workdir = input_file.parent
+    stem = input_file.stem
+    leftovers = [workdir / f"{stem}{ext}" for ext in ("_files", ".spin.R", ".spin.Rmd", ".knit.md", ".utf8.md")]
+    cleanup = [p for p in leftovers if not p.exists()]
+    r_code = (
+        'if (!requireNamespace("feR", quietly = TRUE) || '
+        f'utils::packageVersion("feR") < "{FER_MD_VERSION}") quit(status = {FER_MISSING}); '
+        f"feR::render_spin({r_string(input_file.name)}, output_format = \"md\", "
+        f"output_file = {r_string(output_file.name)}, "
+        'envir = new.env(parent = globalenv()), progress = "lines")'
+    )
+    phase("render")
+    try:
+        run(["Rscript", "-e", r_code], cwd=workdir, env=r_env())
+        finish_md(output_file, None)
+        cleanup = [p for p in cleanup if p != workdir / f"{stem}_files"]
+    except ExportError as e:
+        if e.returncode == FER_MISSING:
+            return False
+        raise
+    finally:
+        remove(cleanup)
+    return True
+
+
+def render_md(input_file, output_file):
+    if input_file.suffix.lower() == ".r" and not quarto_only_header(front_matter(input_file)):
+        if fer_render_md(input_file, output_file):
+            return
+        log(f"AVISO: no hay un feR >= {FER_MD_VERSION} instalado; se exporta con quarto.")
+    if not shutil.which("quarto"):
+        raise ExportError("Para exportar a markdown hace falta quarto (o, para un .R, "
+                          f"feR >= {FER_MD_VERSION})")
+    quarto_render(input_file, output_file, "md")
+
+
+def finish_md(path, date_text):
+    """Fecha que quarto no entiende y marca de archivo generado."""
+    text = path.read_text(encoding="utf-8")
+    if date_text:
+        # la primera aparición es la del bloque de título
+        text = re.sub(r"^Invalid Date$", lambda _: date_text, text, count=1, flags=re.M)
+    path.write_text(text.rstrip("\n") + "\n\n" + MD_MARK + "\n", encoding="utf-8")
+
+
 def quarto_render(input_file, output_file, output_format):
     """Renderiza con quarto aplicando las plantillas de Hades."""
     workdir = input_file.parent
     source, date_text = literal_date_copy(input_file)
+    if source and output_format == "md":
+        # el nombre de la copia pasaría a la carpeta de figuras: se usa el
+        # original y finish_md corrige la fecha
+        remove([source])
+        source = None
     cleanup = [source] if source else []
     source = source or input_file
     # Intermedios de quarto que quedan si se interrumpe (o falla) la
@@ -256,7 +355,7 @@ def quarto_render(input_file, output_file, output_format):
                 "render",
                 source.name,
                 "--to",
-                output_format,
+                QUARTO_FORMAT.get(output_format, output_format),
                 "--output",
                 output_file.name,
                 "--metadata-file",
@@ -282,6 +381,10 @@ def quarto_render(input_file, output_file, output_format):
                 cmd += ["--pdf-engine", pdf_engine()]
             phase("render")
             run(cmd, cwd=workdir, env=r_env())
+        if output_format == "md":
+            finish_md(workdir / output_file.name, date_text)
+            # el .md enlaza las figuras de esta carpeta
+            cleanup = [p for p in cleanup if p != workdir / f"{source.stem}_files"]
     finally:
         remove(cleanup)
 
@@ -366,19 +469,24 @@ def convert(input_file, output_file=None, output_format="pdf"):
 
 def _convert(input_file, output_file, output_format):
     if output_format not in FORMATS:
-        raise ExportError(f"Formato no soportado: {output_format} (usa pdf o html)")
+        raise ExportError(f"Formato no soportado: {output_format} (usa pdf, html o md)")
 
     if not shutil.which("pandoc"):
         raise ExportError("No se encuentra pandoc en el PATH")
-
-    defaults = TEMPLATES_DIR / f"{output_format}.yaml"
-    if not defaults.is_file():
-        raise ExportError(f"No se encuentra la plantilla {defaults}")
 
     if output_file:
         output_file = Path(output_file).expanduser().resolve()
     else:
         output_file = input_file.with_suffix("." + output_format)
+
+    if output_format == "md":
+        check_md_output(input_file, output_file)
+        render_md(input_file, output_file)
+        return output_file
+
+    defaults = TEMPLATES_DIR / f"{output_format}.yaml"
+    if not defaults.is_file():
+        raise ExportError(f"No se encuentra la plantilla {defaults}")
 
     workdir = input_file.parent
     ext = input_file.suffix.lower()
@@ -468,7 +576,7 @@ def open_file(path):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(
-        description="Exporta .md/.qmd/.Rmd a PDF o HTML con las plantillas de Hades."
+        description="Exporta .md/.qmd/.Rmd/.R a PDF, HTML o Markdown con las plantillas de Hades."
     )
     parser.add_argument("input", help="archivo de entrada (.md, .qmd, .Rmd)")
     parser.add_argument("output", nargs="?", help="archivo de salida (opcional)")

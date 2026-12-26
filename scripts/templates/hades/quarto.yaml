@@ -31,6 +31,13 @@ format:
     csl: ${.}/apa.csl
     link-citations: true
 
+  # ,em: markdown de GitHub con los resultados ya calculados
+  # (sin niveles.lua: el título ya ocupa el nivel 1 y los apartados quedan
+  # con el nivel con que están escritos)
+  gfm:
+    csl: ${.}/apa.csl
+    link-citations: true
+
 # Textos en castellano sin depender de babel
 language:
   toc-title-document: Índice

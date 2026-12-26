@@ -146,10 +146,25 @@ function Progress:close_group(t)
 	end
 end
 
+-- feR::render_spin() ocupa el canal de progreso de knitr y escribe sus
+-- propias líneas; se traducen a los mensajes @@hades equivalentes:
+--   [####------]  40%  3/5  00:12  ~00:08  descriptivos
+--   [##########] 100%  5/5  00:20  codigo ejecutado
+local function from_render_spin(line)
+	local i, total, rest = line:match("^%[[#-]+%]%s+%d+%%%s+(%d+)/(%d+)%s+%S+%s+(.*)$")
+
+	if not i then
+		return nil
+	end
+
+	local label = rest:match("^~%S+%s+(.*)$")
+	return label and string.format("chunk %s %s 1 %s", i, total, vim.trim(label)) or "knit-done"
+end
+
 -- Procesa una línea de stderr de md_to_pdf.py
 function Progress:feed(line)
 	line = line:gsub("\27%[[%d;]*m", ""):gsub("\r", "")
-	local msg = line:match("@@hades (.*)$")
+	local msg = line:match("@@hades (.*)$") or from_render_spin(line)
 
 	if not msg then
 		self:document_step(line)
@@ -180,7 +195,7 @@ function Progress:feed(line)
 
 	if msg == "knit-done" then
 		self:close_group(t)
-		self:start_document(t, "preparando el documento (quarto)")
+		self:start_document(t, "preparando el documento")
 		self.step = nil
 		return
 	end
