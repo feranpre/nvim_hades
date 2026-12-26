@@ -73,7 +73,10 @@ todos los niveles hasta `toc-depth` (`toc-expand` y `toc-location` dan igual).
 
 `,em` (o `:Export md`) deja un `.md` de GitHub junto al `.R`, `.qmd` o `.Rmd`,
 con los resultados ya calculados y las figuras en `<nombre>_files/`. `,eM` lo
-abre además en una ventana al lado. Si ya hay un `.md` con ese nombre escrito
+abre además en una ventana al lado. Los `.R` se exportan con
+`feR::render_spin(output_format = "md")` si está instalado feR 0.6.0.9067 o
+posterior; si no, o si la cabecera es solo de Quarto (`format:` o `execute:`
+sin `output:`, como la de `,Pn`), con Quarto. Si ya hay un `.md` con ese nombre escrito
 a mano, no lo sobrescribe y avisa.
 
 Para que el progreso se lea bien, pon nombre a los bloques: `#+ descriptivos`.

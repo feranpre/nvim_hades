@@ -12,10 +12,12 @@ Uso:
     md_to_pdf.py informe.Rmd -thtml       -> informe.html
     md_to_pdf.py informe.R -t md          -> informe.md (+ informe_files/)
 
-Salida en markdown (-t md): solo desde .qmd / .Rmd / .R y con quarto. Es
-markdown de GitHub (gfm) con los resultados ya calculados; las figuras quedan
-en <nombre>_files/, junto al documento. No sobrescribe un .md que no haya
-generado este mismo script.
+Salida en markdown (-t md): solo desde .qmd / .Rmd / .R. Es markdown de GitHub
+(gfm) con los resultados ya calculados; las figuras quedan en <nombre>_files/,
+junto al documento. No sobrescribe un .md que no haya generado este script.
+Un .R se exporta con feR::render_spin(output_format = "md") si el feR
+instalado la tiene, salvo que su cabecera sea solo de quarto (format/execute
+sin output:); lo demás, con quarto.
 
 Formatos de entrada:
     .md / .markdown   se convierten directamente con pandoc.
@@ -70,7 +72,9 @@ PDF_ENGINES = ("xelatex", "lualatex")
 
 
 class ExportError(Exception):
-    pass
+    def __init__(self, msg, returncode=None):
+        super().__init__(msg)
+        self.returncode = returncode  # el del programa que ha fallado
 
 
 def log(msg):
@@ -102,7 +106,7 @@ def run(cmd, cwd, env=None):
     # stdout del proceso hijo a stderr: stdout queda solo para la ruta final
     result = subprocess.run([str(c) for c in cmd], cwd=cwd, stdout=sys.stderr, env=env)
     if result.returncode != 0:
-        raise ExportError(f"'{cmd[0]}' terminó con código {result.returncode}")
+        raise ExportError(f"'{cmd[0]}' terminó con código {result.returncode}", result.returncode)
 
 
 def front_matter(path):
@@ -253,8 +257,6 @@ def check_md_output(input_file, output_file):
     """Un .md es también un formato de entrada: no pisar uno escrito a mano."""
     if input_file.suffix.lower() in MARKDOWN_EXT:
         raise ExportError(f"{input_file.name} ya es markdown")
-    if not shutil.which("quarto"):
-        raise ExportError("Para exportar a markdown hace falta quarto")
     if output_file.parent != input_file.parent:
         # las figuras se enlazan con una ruta relativa al documento
         raise ExportError("El markdown se tiene que exportar a la carpeta del documento")
@@ -263,6 +265,62 @@ def check_md_output(input_file, output_file):
             f"{output_file.name} ya existe y no lo ha generado esta exportación: "
             "no se sobrescribe (bórralo o cámbiale el nombre)"
         )
+
+
+# Primera versión de feR con render_spin(output_format = "md")
+FER_MD_VERSION = "0.6.0.9067"
+# Código de salida de R cuando el feR instalado no la tiene
+FER_MISSING = 86
+
+
+def quarto_only_header(yaml_text):
+    """Cabecera con opciones de quarto que rmarkdown (feR) no aplicaría."""
+    keys = set(re.findall(r"^([\w-]+)\s*:", yaml_text or "", flags=re.M))
+    return "output" not in keys and bool(keys & {"format", "execute"})
+
+
+def fer_render_md(input_file, output_file):
+    """
+    Exporta un .R a markdown con feR::render_spin(), que separa la caché de la
+    del HTML y reúne las figuras aunque el script las guarde en otra carpeta.
+    Devuelve False, sin ejecutar el script, si no hay un feR que lo permita.
+    """
+    if not shutil.which("Rscript"):
+        return False
+    workdir = input_file.parent
+    stem = input_file.stem
+    leftovers = [workdir / f"{stem}{ext}" for ext in ("_files", ".spin.R", ".spin.Rmd", ".knit.md", ".utf8.md")]
+    cleanup = [p for p in leftovers if not p.exists()]
+    r_code = (
+        'if (!requireNamespace("feR", quietly = TRUE) || '
+        f'utils::packageVersion("feR") < "{FER_MD_VERSION}") quit(status = {FER_MISSING}); '
+        f"feR::render_spin({r_string(input_file.name)}, output_format = \"md\", "
+        f"output_file = {r_string(output_file.name)}, "
+        'envir = new.env(parent = globalenv()), progress = "lines")'
+    )
+    phase("render")
+    try:
+        run(["Rscript", "-e", r_code], cwd=workdir, env=r_env())
+        finish_md(output_file, None)
+        cleanup = [p for p in cleanup if p != workdir / f"{stem}_files"]
+    except ExportError as e:
+        if e.returncode == FER_MISSING:
+            return False
+        raise
+    finally:
+        remove(cleanup)
+    return True
+
+
+def render_md(input_file, output_file):
+    if input_file.suffix.lower() == ".r" and not quarto_only_header(front_matter(input_file)):
+        if fer_render_md(input_file, output_file):
+            return
+        log(f"AVISO: no hay un feR >= {FER_MD_VERSION} instalado; se exporta con quarto.")
+    if not shutil.which("quarto"):
+        raise ExportError("Para exportar a markdown hace falta quarto (o, para un .R, "
+                          f"feR >= {FER_MD_VERSION})")
+    quarto_render(input_file, output_file, "md")
 
 
 def finish_md(path, date_text):
@@ -423,7 +481,7 @@ def _convert(input_file, output_file, output_format):
 
     if output_format == "md":
         check_md_output(input_file, output_file)
-        quarto_render(input_file, output_file, output_format)
+        render_md(input_file, output_file)
         return output_file
 
     defaults = TEMPLATES_DIR / f"{output_format}.yaml"
