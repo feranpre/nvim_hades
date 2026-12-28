@@ -278,6 +278,29 @@ Si no conecta:
 
 Un widget no se puede ejecutar suelto: se instala con `,ri`.
 
+## Ren'Py
+
+En los `.rpy` de un proyecto (carpeta con `game/`):
+
+| Atajo | Acción |
+|---|---|
+| `,rr` | ejecutar el juego |
+| `,rw` | ejecutarlo empezando justo antes de la línea del cursor (tiene que estar dentro de un `label`) |
+| `,rc` | revisar el proyecto con `lint`; los avisos van a la lista quickfix |
+| `,rq` | cerrar el juego |
+
+Si el juego falla, los errores de sintaxis y de ejecución también van a la
+lista quickfix.
+
+Hace falta el [SDK de Ren'Py](https://www.renpy.org/latest.html) descomprimido
+en `~` o `/opt` (`renpy-…-sdk`); si está en otro sitio, se indica en `RENPY_SDK`
+o en `renpy.sdk`, en `lua/config/hades.lua`.
+
+`:RenpyInstall` instala con `uv`
+[renpy-language-server](https://github.com/rockettap/renpy-language-server):
+autocompletado, ayuda, ir a definición, renombrar y avisos. Con él, los `.rpy`
+se formatean al guardar.
+
 ## Dependencias de R
 
 ```r

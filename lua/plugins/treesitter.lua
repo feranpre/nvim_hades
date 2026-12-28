@@ -25,11 +25,19 @@ local parsers = {
 	"r",
 	"rnoweb",
 	"regex",
+	"renpy", -- no viene con nvim-treesitter: ver RENPY
 	"toml",
 	"typst",
 	"vim",
 	"vimdoc",
 	"yaml",
+}
+
+-- Ren'Py: parser de terceros. Las consultas (queries/renpy) dependen de los
+-- nombres de nodos de esta revisión; al cambiarla hay que revisarlas.
+local RENPY = {
+	url = "https://github.com/rockettap/renpy-tree-sitter",
+	revision = "54ee38bfcf046cdbfc2f4101fbf70fde1f67ab3e",
 }
 
 local textobjects = {
@@ -40,6 +48,13 @@ local textobjects = {
 }
 
 local function setup_main()
+	vim.api.nvim_create_autocmd("User", {
+		pattern = "TSUpdate",
+		callback = function()
+			require("nvim-treesitter.parsers").renpy = { install_info = RENPY }
+		end,
+	})
+
 	if vim.fn.executable("tree-sitter") == 1 then
 		require("nvim-treesitter").install(parsers)
 	else
@@ -57,7 +72,12 @@ local function setup_main()
 				return
 			end
 
-			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			-- Sin consulta de sangrado (renpy) se deja el indentexpr que haya
+			local lang = vim.treesitter.language.get_lang(vim.bo[args.buf].filetype)
+
+			if lang and vim.treesitter.query.get(lang, "indents") then
+				vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+			end
 		end,
 	})
 end
@@ -68,6 +88,11 @@ local function setup_master()
 	for lhs, obj in pairs(textobjects) do
 		keymaps[lhs] = { query = obj.query, desc = obj.desc }
 	end
+
+	require("nvim-treesitter.parsers").get_parser_configs().renpy = {
+		install_info = vim.tbl_extend("error", RENPY, { files = { "src/parser.c", "src/scanner.c" } }),
+		filetype = "renpy",
+	}
 
 	-- En master, latex necesita tree-sitter-cli para compilarse: se omite
 	local ensure = vim.tbl_filter(function(lang)
