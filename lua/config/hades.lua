@@ -14,6 +14,12 @@ return {
 		args = {},
 	},
 
+	-- Ren'Py (config.utils.renpy)
+	renpy = {
+		-- carpeta del SDK; nil: RENPY_SDK o la renpy-*-sdk más nueva de ~
+		sdk = nil,
+	},
+
 	-- colorscheme = "tokyonight-storm",
 	colorscheme = "catppuccin-frappe",
 	-- colorscheme = "oldworld",

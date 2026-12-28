@@ -81,6 +81,10 @@ vim.api.nvim_create_autocmd("FileType", {
 		-- JavaScript: solo si es de una app de Bangle.js
 		elseif ft == "javascript" then
 			require("config.utils.bangle").attach(buf)
+
+		-- Ren'Py
+		elseif ft == "renpy" then
+			require("config.utils.renpy").attach(buf)
 		end
 	end,
 })

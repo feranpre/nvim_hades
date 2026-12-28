@@ -53,6 +53,7 @@ require("lazy").setup("plugins", {
 require("config.lsp").setup()
 require("config.mips").setup()
 require("config.utils.bangle").setup()
+require("config.utils.renpy").setup()
 require("config.folding").setup()
 
 require("config.keymaps")
