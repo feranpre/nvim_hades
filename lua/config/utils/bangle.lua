@@ -382,10 +382,24 @@ local function start(args, opts)
 	vim.list_extend(cmd, args)
 
 	local job
+	local seen = "" -- lo último que ha salido; nil cuando ya se ha avisado
 	vim.api.nvim_win_call(session.win, function()
 		job = vim.fn.jobstart(cmd, {
 			term = true,
 			cwd = opts.cwd,
+			on_stdout = function(_, data)
+				-- El aviso de espruino pasa desapercibido, y con dos programas
+				-- escuchando todo lo que manda el reloj se ve repetido
+				seen = seen and (seen .. table.concat(data, "\n")):sub(-8000)
+				if seen and seen:find("Another process is connected", 1, true) then
+					seen = nil
+					notify(
+						"hay otro programa conectado al reloj (¿una pestaña con el IDE web?) y verás las letras "
+							.. "y las respuestas repetidas. Ciérralo y pulsa ,rq y ,rs",
+						vim.log.levels.WARN
+					)
+				end
+			end,
 			on_exit = function()
 				vim.schedule(function()
 					if opts.on_exit and vim.api.nvim_buf_is_valid(buf) then
